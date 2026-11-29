@@ -5,7 +5,7 @@ import server
 import job_store as store
 
 
-PLAN = '''Read the article and identify up to 2 central issues. For each issue, formulate two genuinely competing positions before searching: A and B. They must be opposing claims about the same question, not two unrelated facts. Do not decide which is true. Return JSON only:
+PLAN = '''Read the article and identify up to 2 distinct central issues. Aim for 2 when the article supports two separate, sourceable questions; return only 1 when a second would duplicate the first or require invented material. For each issue, formulate two genuinely competing positions before searching: A and B. They must be opposing claims about the same question, not two unrelated facts. Do not decide which is true. Return JSON only:
 {"title":"article title","summary":"neutral article summary","issues":[{"id":"I1","question":"shared question","positions":[{"id":"A","candidate_claim":"concise position A","actor_to_find":"speaker or institution likely to hold it","query":"search query specifically to find evidence for A"},{"id":"B","candidate_claim":"the opposing position B","actor_to_find":"speaker or institution likely to hold it","query":"search query specifically to find evidence for B"}]}]}
 Use one distinct, specific query per position. Search both sides of the issue. Candidate claims guide search only; they are not results unless supplied sources support them.'''
 

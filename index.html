@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101214"><title>GRAY — 뉴스 관점 비교</title><link rel="icon" type="image/svg+xml" href="assets/gray-mark-dark.svg"><link rel="stylesheet" href="assets/app.css?v=perspective-cards-1"></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101214"><title>GRAY — 뉴스 관점 비교</title><script>try{if(localStorage.getItem('gray-theme-v1')==='light')document.documentElement.dataset.theme='light'}catch{}</script><link rel="icon" type="image/svg+xml" href="assets/gray-mark-dark.svg"><link rel="stylesheet" href="assets/app.css?v=gray-light-3"></head>
 <body><div class="shell is-home" id="page-shell">
-<header><a href="#home" class="brand" id="brand" aria-label="GRAY 홈"><img class="brand-symbol" src="assets/gray-mark-dark.svg" width="28" height="28" alt="" aria-hidden="true"><span>GRAY</span></a><nav class="header-nav" aria-label="주 메뉴"><button data-go="home" aria-current="page">기사 분석</button><button data-go="history">저장한 기사</button></nav></header>
+<header><a href="#home" class="brand" id="brand" aria-label="GRAY 홈"><img class="brand-symbol" src="assets/gray-mark-dark.svg" width="28" height="28" alt="" aria-hidden="true"><span>GRAY</span></a><nav class="header-nav" aria-label="주 메뉴"><button data-go="home" aria-current="page">기사 분석</button><button data-go="history">저장한 기사</button><button id="theme-toggle" class="theme-toggle" type="button">라이트 모드</button></nav></header>
 <main>
 <section id="home" class="screen active" aria-label="기사 분석"><div class="hero">
 <p class="home-kicker">뉴스 관점 분석</p><div class="home-heading"><h1>어떤 기사를<br>살펴볼까요?</h1></div><p class="intro">기사 속 주장과 근거를 비교해 보세요.</p><div class="home-workspace">
@@ -17,12 +17,21 @@
 <div class="result-layout"><div class="article-overview"><article class="original article-card"><div class="article-heading"><div class="article-title-copy"><p id="result-meta" class="meta"></p><h1 id="result-title" class="result-title" tabindex="-1"></h1></div><figure id="article-figure" class="article-figure" hidden></figure></div><div class="summary-block"><span class="summary-label">기사 요약</span><p id="result-summary" class="result-summary"></p><button id="toggle-summary" class="text-btn" type="button" aria-expanded="false" aria-controls="result-summary" hidden>더 보기</button></div><div id="original-input"></div></article><div id="analysis-counts" class="analysis-counts" aria-label="분석 개요"></div></div>
 <div class="comparison-content">
 <div class="result-tabs" role="tablist" aria-label="분석 결과 보기"><button id="issues-tab" role="tab" aria-selected="true" aria-controls="issue-panel">관점 비교</button><button id="sources-tab" role="tab" aria-selected="false" aria-controls="all-sources" tabindex="-1">참고 출처</button></div>
-<div id="issue-panel" role="tabpanel" aria-labelledby="issues-tab" tabindex="0"><div id="issues"></div><div id="legacy-result" class="legacy-text" hidden></div></div><div id="all-sources" role="tabpanel" aria-labelledby="sources-tab" tabindex="0" hidden></div>
+<div id="issue-panel" role="tabpanel" aria-labelledby="issues-tab" tabindex="0"><div id="issues"></div><section class="thought-box" aria-labelledby="my-thought-title"><div class="thought-heading"><h2 id="my-thought-title">내 생각</h2><p id="my-thought-status" role="status" aria-live="polite">이 브라우저에 자동 저장돼요.</p></div><label class="field-label" for="my-thought">쟁점과 의견을 읽고 든 생각을 적어보세요.</label><textarea id="my-thought" class="field" rows="5" maxlength="3000" placeholder="어느 의견에 더 공감하는지, 더 확인하고 싶은 점은 무엇인지 적어두세요."></textarea></section><div id="legacy-result" class="legacy-text" hidden></div></div><div id="all-sources" role="tabpanel" aria-labelledby="sources-tab" tabindex="0" hidden></div>
 </div><p id="result-notice" class="notice"></p></div></div></section>
 <section id="history" class="screen" aria-label="저장한 기사"><div class="history"><div class="history-heading"><h1 id="history-title" tabindex="-1">저장한 기사</h1><span id="history-count" class="history-count"></span></div><p class="intro">저장한 분석을 다시 읽어보세요.</p><div id="history-tools" class="history-tools" hidden><label class="field-label" for="history-search">기사 제목 검색</label><div class="history-search-row"><input id="history-search" class="field" type="search" placeholder="찾고 싶은 기사 제목" autocomplete="off"><button id="clear-search" class="text-btn" type="button" hidden>지우기</button></div></div><p id="history-message" class="helper" role="status" aria-live="polite"></p><div id="job-records" aria-live="polite"></div><div id="records"></div><div id="delete-notice" class="delete-notice" role="status" hidden><span>기사를 삭제했어요.</span><button id="undo-delete" class="text-btn" type="button">되돌리기</button></div><p class="storage-note">분석 작업은 이 컴퓨터의 로컬 데이터베이스에, 직접 저장한 기사는 브라우저에 보관됩니다.</p></div></section>
 </main></div><script>
 'use strict';
 const $ = selector => document.querySelector(selector);
+const THEME_KEY = 'gray-theme-v1';
+function setTheme(theme, persist = true) {
+  const light = theme === 'light';
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  const button = $('#theme-toggle');
+  if (button) button.textContent = light ? '다크 모드' : '라이트 모드';
+  if (persist) { try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch {} }
+}
+setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', false);
 // 임시 FE 검수용. 이 MBN 주소만 API 대신 수동 정리한 결과를 사용한다.
 const REVIEW_ARTICLE_URL = 'https://www.mbn.co.kr/vod/programView/1434541';
 const MBN_REVIEW_ANALYSIS = {
@@ -281,6 +290,7 @@ function renderAnalysis(raw, options = {}) {
   $('#result-back').dataset.go = resultReturnScreen;
   $('#result-back').textContent = resultReturnScreen === 'history' ? '저장한 기사로' : '기사 입력으로';
   currentResult = {kind, input, analysis};
+  loadThought();
   $('#result-title').textContent = analysis.title || input.text.slice(0, 60) || '기사의 다양한 관점';
   $('#result-meta').textContent = kind === 'review' ? 'MBN · 수동 작성 결과' : '분석한 기사';
   $('#result-notice').textContent = '';
@@ -445,6 +455,20 @@ function renderRecentRecords() {
     list.append(open);
   }
 }
+function thoughtStorageKey(result = currentResult) {
+  const identity = result.input.url || result.input.text || result.analysis.title;
+  let hash = 2166136261;
+  for (const char of identity) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  return 'gray-my-thought-v1:' + (hash >>> 0).toString(36);
+}
+function loadThought() {
+  try { $('#my-thought').value = localStorage.getItem(thoughtStorageKey()) || ''; $('#my-thought-status').textContent = '이 브라우저에 자동 저장돼요.'; }
+  catch { $('#my-thought').value = ''; $('#my-thought-status').textContent = '브라우저 저장 공간을 확인해 주세요.'; }
+}
+function saveThought() {
+  try { localStorage.setItem(thoughtStorageKey(), $('#my-thought').value); $('#my-thought-status').textContent = '이 브라우저에 저장했어요.'; }
+  catch { $('#my-thought-status').textContent = '저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.'; }
+}
 function fingerprint(result) { return JSON.stringify({kind: result.kind, input: result.input, analysis: result.analysis}); }
 function saveRecord() {
   if (!currentResult) return;
@@ -518,6 +542,8 @@ async function loadJobs(){
 $('#article-form').addEventListener('submit', submitArticle);
 $('#cancel-analysis').addEventListener('click', () => pendingRequest?.controller.abort());
 $('#save-record').addEventListener('click', saveRecord);
+$('#my-thought').addEventListener('input', saveThought);
+$('#theme-toggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light'));
 $('#toggle-summary').addEventListener('click',()=>{
   const expanded = $('#toggle-summary').getAttribute('aria-expanded') !== 'true';
   $('#toggle-summary').setAttribute('aria-expanded',String(expanded));$('#toggle-summary').textContent=expanded?'접기':'더 보기';
