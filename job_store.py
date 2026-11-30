@@ -58,7 +58,7 @@ def create_job(data, input_hash):
         if existing: return dict(existing),False
         count=db.execute("SELECT COUNT(*) FROM jobs WHERE status='queued'").fetchone()[0]
         if count>=MAX_QUEUE: raise OverflowError('대기 중인 분석이 많습니다. 완료 후 다시 맡겨 주세요.')
-        db.execute("INSERT INTO jobs(id,status,stage,input_json,input_hash,prompt_version,budget_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)",(job_id,'queued','queued',json.dumps(data,ensure_ascii=False),input_hash,'harness-v1',json.dumps({'llm':3,'search':4,'article_extract':1,'documents':8},ensure_ascii=False),timestamp,timestamp))
+        db.execute("INSERT INTO jobs(id,status,stage,input_json,input_hash,prompt_version,budget_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)",(job_id,'queued','queued',json.dumps(data,ensure_ascii=False),input_hash,'harness-v3',json.dumps({'llm':5,'search':8,'search_depth':'advanced','max_results_per_search':8,'article_extract_urls':12,'extract_depth':'advanced','documents':12},ensure_ascii=False),timestamp,timestamp))
     return get_job(job_id),True
 
 def claim_next():
@@ -79,7 +79,7 @@ def get_job(job_id, include_result=True):
 
 def list_jobs(limit=20):
     with connect() as db:
-        rows=db.execute("SELECT id,status,stage,created_at,updated_at,completed_at,error_code,error_message,retryable,(SELECT json_extract(output_json,'$.title') FROM stages WHERE stages.job_id=jobs.id AND stages.stage='plan' AND stages.status='completed') AS title,result_json FROM jobs ORDER BY created_at DESC LIMIT ?", (min(max(limit,1),50),)).fetchall()
+        rows=db.execute("SELECT id,status,stage,created_at,updated_at,completed_at,error_code,error_message,retryable,(SELECT json_extract(output_json,'$.title') FROM stages WHERE stages.job_id=jobs.id AND stages.stage IN ('v3_plan','v2_plan','plan') AND stages.status='completed' ORDER BY CASE stages.stage WHEN 'v3_plan' THEN 0 WHEN 'v2_plan' THEN 1 ELSE 2 END LIMIT 1) AS title,result_json FROM jobs ORDER BY created_at DESC LIMIT ?", (min(max(limit,1),50),)).fetchall()
         items=[]
         for row in rows:
             item=dict(row); raw=item.pop('result_json')
@@ -96,6 +96,10 @@ def checkpoint(job_id,stage,output,validation=None,duration_ms=None):
         if job['cancel_requested']: raise InterruptedError('cancelled')
         db.execute('INSERT OR REPLACE INTO stages(job_id,stage,status,output_json,validation_json,duration_ms,created_at) VALUES(?,?,?,?,?,?,?)',(job_id,stage,'completed',json.dumps(output,ensure_ascii=False),json.dumps(validation,ensure_ascii=False) if validation is not None else None,duration_ms,timestamp))
         db.execute('UPDATE jobs SET stage=?,updated_at=? WHERE id=?',(stage,timestamp,job_id))
+
+def set_stage(job_id,stage):
+    with connect() as db:
+        db.execute('UPDATE jobs SET stage=?,updated_at=? WHERE id=?',(stage,now(),job_id))
 
 def saved_stage(job_id,stage):
     with connect() as db:

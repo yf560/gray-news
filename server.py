@@ -57,13 +57,13 @@ class RateLimited(AnalysisFailure):
     pass
 
 
-def _post_json(url, payload, api_key, opener=urlopen):
+def _post_json(url, payload, api_key, opener=urlopen, timeout_override=None):
     request = Request(url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
                       headers={"Authorization": "Bearer " + api_key,
                                "Content-Type": "application/json"})
     is_model = url == EXAONE_URL
     stage = "analysis" if is_model else "retrieval"
-    timeout = 180 if is_model else 20
+    timeout = timeout_override or (180 if is_model else 90)
     started = time.monotonic()
     response = None
     for attempt in range(3):
@@ -96,12 +96,12 @@ def _post_json(url, payload, api_key, opener=urlopen):
     return data
 
 
-def _exaone(messages, api_key, opener=urlopen):
+def _exaone(messages, api_key, opener=urlopen, max_tokens=4096, timeout=180):
     data = _post_json(EXAONE_URL, {
         "model": os.environ.get("EXAONE_MODEL", "k-exaone_v2.5"),
-        "messages": messages, "reasoning_effort": "low", "max_tokens": 4096,
+        "messages": messages, "reasoning_effort": "low", "max_tokens": max_tokens,
         "temperature": 1.0, "top_p": 0.95, "stream": False,
-    }, api_key, opener)
+    }, api_key, opener, timeout_override=timeout)
     choices = data.get("choices", [])
     if not choices or choices[0].get("finish_reason") != "stop":
         raise AnalysisFailure("엑사원 응답이 비어 있거나 길이 제한에 도달했습니다.")
