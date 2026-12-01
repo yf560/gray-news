@@ -57,6 +57,16 @@ class RateLimited(AnalysisFailure):
     pass
 
 
+class ModelOutputIncomplete(AnalysisFailure):
+    pass
+
+
+def _retryable_failure(exc):
+    if isinstance(exc, HTTPError):
+        return exc.code in (408, 429) or exc.code >= 500
+    return isinstance(exc, (RateLimited, ModelOutputIncomplete, URLError, TimeoutError))
+
+
 def _post_json(url, payload, api_key, opener=urlopen, timeout_override=None):
     request = Request(url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
                       headers={"Authorization": "Bearer " + api_key,
@@ -104,7 +114,7 @@ def _exaone(messages, api_key, opener=urlopen, max_tokens=4096, timeout=180):
     }, api_key, opener, timeout_override=timeout)
     choices = data.get("choices", [])
     if not choices or choices[0].get("finish_reason") != "stop":
-        raise AnalysisFailure("엑사원 응답이 비어 있거나 길이 제한에 도달했습니다.")
+        raise ModelOutputIncomplete("엑사원 응답이 비어 있거나 길이 제한에 도달했습니다.")
     content = choices[0].get("message", {}).get("content")
     if not isinstance(content, str) or not content.strip():
         raise AnalysisFailure("엑사원 답변이 비어 있습니다.")
@@ -356,7 +366,7 @@ if __name__ == "__main__":
             except Exception as exc:
                 code='RATE_LIMITED' if isinstance(exc,RateLimited) else 'ANALYSIS_FAILED'
                 message='API 호출 한도에 도달했습니다. 잠시 후 재개해 주세요.' if code=='RATE_LIMITED' else '분석에 실패했습니다. 재개하거나 입력을 확인해 주세요.'
-                retryable=isinstance(exc,(RateLimited,URLError,TimeoutError)) or isinstance(exc,HTTPError) and exc.code>=500
+                retryable=_retryable_failure(exc)
                 job_store.fail(job['id'],code,message,retryable)
                 logging.warning('GRAY job=%s failed code=%s',job['id'],code)
     threading.Thread(target=worker,daemon=True,name='gray-worker').start()

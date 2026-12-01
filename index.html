@@ -240,8 +240,7 @@ function renderIssue(issue, index, sources) {
       evidenceBody.append(sourceBox); evidence.append(disclosure,evidenceBody); opinion.append(evidence);
     } else {
       opinion.classList.add('is-unverified');
-      opinion.append(actor);
-      opinion.append(element('p','view-claim','자료 부족'), element('p','evidence-copy','이 관점을 뒷받침하는 자료를 찾지 못했어요.'));
+      opinion.append(element('p','view-claim','관점 확인 필요'), element('p','evidence-copy','이 쟁점에서 표시할 수 있는 관점을 확인하지 못했어요.'));
     }
     thread.append(opinion);
   }
@@ -513,6 +512,7 @@ const stageLabels={queued:'대기열',article:'기사 확인 중',plan_started:'
 const progressBands={queued:[1,4,15],article:[4,10,18],plan_started:[12,30,75],plan:[30,58,120],retrieve:[58,72,60],draft:[78,91,75],review:[91,97,60],v2_plan_started:[10,22,65],v2_plan:[22,30,45],v2_retrieve:[72,74,20],v2_draft:[84,91,90],v2_review:[91,97,60],v3_plan_started:[10,22,65],v3_plan:[22,30,45],v3_retrieve:[72,74,20],v3_draft:[84,91,90],v3_review:[91,97,60]};
 function estimatedProgress(job){
   if(job.status==='completed')return 100;
+  if(job.stage==='v4_review')job={...job,stage:'v3_review'};
   const search=String(job.stage||'').match(/^search:(\d+)\/(\d+)$/);
   const extract=String(job.stage||'').match(/^extract:(\d+)\/(\d+)$/);
   let start,cap,seconds;
@@ -523,6 +523,8 @@ function estimatedProgress(job){
   return Math.min(cap,Math.round(start+(cap-start)*(1-Math.exp(-elapsed/seconds))));
 }
 function jobStageLabel(job){
+  if(job.cancel_requested && job.status==='running')return '취소 요청 중 · 현재 작업이 끝나면 중단돼요';
+  if(job.stage==='v4_review')return stageLabels.v3_review;
   const search=String(job.stage||'').match(/^search:(\d+)\/(\d+)$/);
   const extract=String(job.stage||'').match(/^extract:(\d+)\/(\d+)$/);
   if(search)return '의견별 자료 찾는 중 · 검색 '+search[1]+'/'+search[2];
@@ -544,7 +546,7 @@ async function loadJobs(){
       if(job.status==='queued'||job.status==='running'){const pct=estimatedProgress(job);const progress=element('div','job-progress');progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','단계 기준 예상 진행률');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','100');progress.setAttribute('aria-valuenow',String(pct));const track=element('span','job-progress-track');const fill=element('span','job-progress-fill');fill.style.width=pct+'%';track.append(fill);progress.append(track,element('strong','job-progress-value','예상 '+pct+'%'));row.append(progress);}
       if(job.status==='completed'){const open=element('button','text-btn','결과 열기');open.type='button';open.addEventListener('click',async()=>{const d=await fetch('/api/jobs/'+encodeURIComponent(job.id)).then(x=>x.json());if(d.result)renderAnalysis(d.result,{returnScreen:'history'});});row.append(open);}
       else if(job.status==='interrupted'||job.status==='failed'&&job.retryable){const resume=element('button','text-btn','재개');resume.type='button';resume.addEventListener('click',async()=>{await fetch('/api/jobs/'+job.id+'/resume',{method:'POST'});loadJobs();});row.append(resume);}
-      else if(job.status==='queued'||job.status==='running'){const cancel=element('button','text-btn','취소');cancel.type='button';cancel.addEventListener('click',async()=>{await fetch('/api/jobs/'+job.id+'/cancel',{method:'POST'});loadJobs();});row.append(cancel);}
+      else if(job.status==='queued'||job.status==='running'){const cancel=element('button','text-btn',job.cancel_requested?'취소 요청 중':'취소');cancel.type='button';cancel.disabled=!!job.cancel_requested;cancel.addEventListener('click',async()=>{cancel.disabled=true;try{const r=await fetch('/api/jobs/'+job.id+'/cancel',{method:'POST'});if(!r.ok)throw new Error('취소 요청을 처리하지 못했어요. 상태를 확인해 주세요.');await loadJobs();}catch(error){cancel.disabled=false;$('#history-message').textContent=error.message;}});row.append(cancel);}
       root.append(row);
     }
     clearTimeout(jobPoll); if(data.items.some(j=>j.status==='queued'||j.status==='running')) jobPoll=setTimeout(loadJobs,5000);

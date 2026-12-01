@@ -1,4 +1,4 @@
-import sqlite3, json, uuid
+import sqlite3, json, uuid, re
 from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime, timezone
@@ -49,7 +49,7 @@ def init_db():
         );
         ''')
         db.execute('PRAGMA foreign_keys=ON')
-        db.execute("UPDATE jobs SET status='interrupted',stage='interrupted',updated_at=? WHERE status='running'", (now(),))
+        db.execute("UPDATE jobs SET status=CASE WHEN cancel_requested=1 THEN 'cancelled' ELSE 'interrupted' END, stage=CASE WHEN cancel_requested=1 THEN 'cancelled' ELSE 'interrupted' END, updated_at=? WHERE status='running'", (now(),))
 
 def create_job(data, input_hash):
     timestamp=now(); job_id=str(uuid.uuid4())
@@ -79,7 +79,7 @@ def get_job(job_id, include_result=True):
 
 def list_jobs(limit=20):
     with connect() as db:
-        rows=db.execute("SELECT id,status,stage,created_at,updated_at,completed_at,error_code,error_message,retryable,(SELECT json_extract(output_json,'$.title') FROM stages WHERE stages.job_id=jobs.id AND stages.stage IN ('v3_plan','v2_plan','plan') AND stages.status='completed' ORDER BY CASE stages.stage WHEN 'v3_plan' THEN 0 WHEN 'v2_plan' THEN 1 ELSE 2 END LIMIT 1) AS title,result_json FROM jobs ORDER BY created_at DESC LIMIT ?", (min(max(limit,1),50),)).fetchall()
+        rows=db.execute("SELECT id,status,stage,created_at,updated_at,completed_at,error_code,error_message,retryable,cancel_requested,(SELECT json_extract(output_json,'$.title') FROM stages WHERE stages.job_id=jobs.id AND stages.stage IN ('v3_plan','v2_plan','plan') AND stages.status='completed' ORDER BY CASE stages.stage WHEN 'v3_plan' THEN 0 WHEN 'v2_plan' THEN 1 ELSE 2 END LIMIT 1) AS title,result_json FROM jobs ORDER BY created_at DESC LIMIT ?", (min(max(limit,1),50),)).fetchall()
         items=[]
         for row in rows:
             item=dict(row); raw=item.pop('result_json')
@@ -95,10 +95,16 @@ def checkpoint(job_id,stage,output,validation=None,duration_ms=None):
         if not job: raise KeyError(job_id)
         if job['cancel_requested']: raise InterruptedError('cancelled')
         db.execute('INSERT OR REPLACE INTO stages(job_id,stage,status,output_json,validation_json,duration_ms,created_at) VALUES(?,?,?,?,?,?,?)',(job_id,stage,'completed',json.dumps(output,ensure_ascii=False),json.dumps(validation,ensure_ascii=False) if validation is not None else None,duration_ms,timestamp))
-        db.execute('UPDATE jobs SET stage=?,updated_at=? WHERE id=?',(stage,timestamp,job_id))
+        # Per-query checkpoints are internal; keep the public progress stage stable.
+        if not re.fullmatch(r'v\d+_(?:search_\d+|extract_\d+|draft_.+|review_.+|result)', stage):
+            db.execute('UPDATE jobs SET stage=?,updated_at=? WHERE id=?',(stage,timestamp,job_id))
 
 def set_stage(job_id,stage):
     with connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        job=db.execute('SELECT cancel_requested FROM jobs WHERE id=?',(job_id,)).fetchone()
+        if not job: raise KeyError(job_id)
+        if job['cancel_requested']: raise InterruptedError('cancelled')
         db.execute('UPDATE jobs SET stage=?,updated_at=? WHERE id=?',(stage,now(),job_id))
 
 def saved_stage(job_id,stage):
@@ -117,13 +123,13 @@ def save_documents(job_id, documents):
 
 def finish(job_id,result):
     with connect() as db:
-        db.execute("UPDATE jobs SET status='completed',stage='completed',result_json=?,completed_at=?,updated_at=?,error_code=NULL,error_message=NULL WHERE id=? AND cancel_requested=0",(json.dumps(result,ensure_ascii=False),now(),now(),job_id))
+        db.execute("UPDATE jobs SET status=CASE WHEN cancel_requested=1 THEN 'cancelled' ELSE 'completed' END, stage=CASE WHEN cancel_requested=1 THEN 'cancelled' ELSE 'completed' END, result_json=CASE WHEN cancel_requested=1 THEN NULL ELSE ? END, completed_at=CASE WHEN cancel_requested=1 THEN NULL ELSE ? END, updated_at=?, error_code=NULL, error_message=NULL WHERE id=? AND status='running'",(json.dumps(result,ensure_ascii=False),now(),now(),job_id))
 
 def finish_cancel(job_id):
     with connect() as db: db.execute("UPDATE jobs SET status='cancelled',stage='cancelled',updated_at=? WHERE id=?",(now(),job_id))
 
 def fail(job_id,code,message,retryable=False):
-    with connect() as db: db.execute("UPDATE jobs SET status='failed',stage='failed',error_code=?,error_message=?,retryable=?,updated_at=? WHERE id=?",(code,message,int(retryable),now(),job_id))
+    with connect() as db: db.execute("UPDATE jobs SET status=CASE WHEN cancel_requested=1 THEN 'cancelled' ELSE 'failed' END, stage=CASE WHEN cancel_requested=1 THEN 'cancelled' ELSE 'failed' END, error_code=CASE WHEN cancel_requested=1 THEN NULL ELSE ? END, error_message=CASE WHEN cancel_requested=1 THEN NULL ELSE ? END, retryable=CASE WHEN cancel_requested=1 THEN 0 ELSE ? END, updated_at=? WHERE id=? AND status='running'",(code,message,int(retryable),now(),job_id))
 
 def request_cancel(job_id):
     with connect() as db:

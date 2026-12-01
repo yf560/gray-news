@@ -13,6 +13,15 @@ def completion(value, finish='stop'):
     return {'choices': [{'finish_reason': finish, 'message': {'content': json.dumps(value), 'reasoning_content': 'private reasoning'}}]}
 
 class AnalysisTests(unittest.TestCase):
+    def test_retryability_distinguishes_auth_failure_from_transient_errors(self):
+        for code in (400, 401, 403):
+            with HTTPError('https://example.test', code, '', {}, None) as error:
+                self.assertFalse(server._retryable_failure(error))
+        for code in (408, 429, 503):
+            with HTTPError('https://example.test', code, '', {}, None) as error:
+                self.assertTrue(server._retryable_failure(error))
+        self.assertTrue(server._retryable_failure(server.ModelOutputIncomplete('truncated')))
+
     def test_rate_limit_retries_then_succeeds(self):
         calls = []
         def opener(request, timeout):
