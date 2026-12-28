@@ -2,7 +2,21 @@
 
 기사의 쟁점과 관점별 주장·근거·출처를 비교하는 모바일 중심 웹 프로토타입입니다.
 
-## 화면 먼저 확인하기
+## 분석 흐름과 구현 기여
+
+실제 분석에서는 기사 URL 또는 본문을 받아 K-EXAONE 2.5로 쟁점을 정하고 Tavily로 서로 다른 입장의 자료를 검색합니다. 수집한 문서에 주장과 인용을 연결하고 검토를 통과한 결과를 SQLite에 저장합니다. 사용자는 각 관점의 근거를 펼쳐 원문을 직접 확인할 수 있습니다.
+
+[구조도](docs/architecture/gray-harness.svg) · [오프라인 검증 결과](docs/offline-checks.md) · [기사별 수동 평가 기준](docs/analysis-evaluation.md)
+
+yf560의 구현 기록
+
+- [검색과 모델 연동](https://github.com/yf560/gray-news/commit/8116065) 및 [로컬 파일 접근 제한](https://github.com/yf560/gray-news/commit/62e6ec3)
+- [비동기 조사와 작업 저장](https://github.com/yf560/gray-news/commit/503c4ed) 및 [관점 검증과 작업 복구](https://github.com/yf560/gray-news/commit/8e5c0fc)
+- [초기 구조화 분석 실험](https://github.com/yf560/gray-news/commit/66dca8b)은 별도 브랜치에 남아 있습니다. 현재 실행 경로는 [조사 코드](harness.py)와 [작업 저장소](job_store.py)에서 확인하세요.
+
+## 키 없이 화면 확인하기 · 수동 작성 예시
+
+![수동 예시 기사 입력부터 관점 비교, 출처 확인, 저장까지](docs/gray-demo.gif)
 
 ZIP을 받았다면 압축을 모두 풀고 **`미리보기.html`**을 브라우저로 여세요. 설치나 API 키 없이 미리 입력된 MBN 기사로 화면을 확인할 수 있습니다.
 
@@ -26,14 +40,14 @@ Windows에서 `python` 명령을 사용할 수 없다면 `py server.py`를 사�
 
 브라우저에서 [검수용 기사로 시작하기](http://127.0.0.1:8765/?review=mbn)를 엽니다. 위 MBN 화면을 확인할 때는 API 키가 필요하지 않습니다.
 
-## 개발 시작
+## 개발 역할
 
 - **A · 백엔드 / LLM:** `server.py`, `test_server.py`
 - **B · 프론트엔드 / 내 기록:** `index.html`, `assets/app.css`, 로고 파일
 
 API 응답 예시와 작업 범위는 [개발 분업 및 착수 기준](개발-분업.md)을 먼저 확인하세요.
 
-## 현재 상태
+## AI 분석 실행과 기능
 
 - 검정·회색 글라스 디자인과 각진 카드, 모바일·PC 반응형 배치
 - URL·본문 입력, 로딩·취소·오류 복구와 작성 내용 유지
@@ -53,6 +67,8 @@ $env:EXAONE_API_KEY = "발급받은 엑사원 키"
 $env:TAVILY_API_KEY = "발급받은 Tavily 키"
 py server.py
 ```
+
+또는 [설정 예시](.env.example)를 프로젝트 루트에 `.env`로 복사하고 두 키를 입력하세요. 실제 분석은 외부 서비스로 입력을 전송하며 사용료가 발생할 수 있습니다. 개인용으로 로컬에서 실행하세요.
 
 프로젝트 루트의 `.env`에서도 키를 자동으로 읽습니다. 셸 환경변수가 우선합니다. 기사 분석은 백그라운드 작업으로 접수되며, `내 기록`에서 상태·결과를 확인합니다. 작업·결과는 로컬 SQLite에 저장합니다. 조사 단계와 제한은 [엑사원 연결 안내](EXAONE.md)를 참고하세요. 로컬 점검 결과와 남은 제한은 [점검 보고서](LOCAL_REVIEW.md)를 참고하세요.
 
