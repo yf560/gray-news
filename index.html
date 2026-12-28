@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101214"><title>GRAY — 뉴스 관점 비교</title><link rel="icon" type="image/svg+xml" href="assets/gray-mark-dark.svg"><link rel="stylesheet" href="assets/app.css?v=perspective-cards-1"></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101214"><title>GRAY — 뉴스 관점 비교</title><script>try{if(localStorage.getItem('gray-theme-v1')==='light')document.documentElement.dataset.theme='light'}catch{}</script><link rel="icon" type="image/svg+xml" href="assets/gray-mark-dark.svg"><link rel="stylesheet" href="assets/app.css?v=gray-viewclaims-1"></head>
 <body><div class="shell is-home" id="page-shell">
-<header><a href="#home" class="brand" id="brand" aria-label="GRAY 홈"><img class="brand-symbol" src="assets/gray-mark-dark.svg" width="28" height="28" alt="" aria-hidden="true"><span>GRAY</span></a><nav class="header-nav" aria-label="주 메뉴"><button data-go="home" aria-current="page">기사 분석</button><button data-go="history">저장한 기사</button></nav></header>
+<header><a href="#home" class="brand" id="brand" aria-label="GRAY 홈"><img class="brand-symbol" src="assets/gray-mark-dark.svg" width="28" height="28" alt="" aria-hidden="true"><span>GRAY</span></a><nav class="header-nav" aria-label="주 메뉴"><button data-go="home" aria-current="page">기사 분석</button><button data-go="history">저장한 기사</button><button id="theme-toggle" class="theme-toggle" type="button">라이트 모드</button></nav></header>
 <main>
 <section id="home" class="screen active" aria-label="기사 분석"><div class="hero">
 <p class="home-kicker">뉴스 관점 분석</p><div class="home-heading"><h1>어떤 기사를<br>살펴볼까요?</h1></div><p class="intro">기사 속 주장과 근거를 비교해 보세요.</p><div class="home-workspace">
@@ -14,15 +14,24 @@
 </form><aside class="home-recent" aria-labelledby="recent-title"><div class="section-heading"><h2 id="recent-title">저장한 기사</h2><button type="button" data-go="history">전체 보기</button></div><div id="recent-records"></div><p id="recent-message" class="recent-status" role="status"></p></aside></div></div></section>
 <section id="result" class="screen" aria-label="분석 결과"><div class="result">
 <div class="result-toolbar"><button id="result-back" class="back" data-go="home">기사 입력으로</button><button id="save-record" class="secondary save">기사 저장</button></div><p id="save-message" class="helper" role="status" aria-live="polite"></p>
-<div class="result-layout"><div class="article-overview"><article class="original article-card"><div class="article-heading"><div class="article-title-copy"><p id="result-meta" class="meta"></p><h1 id="result-title" class="result-title" tabindex="-1"></h1></div><figure id="article-figure" class="article-figure" hidden></figure></div><div class="summary-block"><span class="summary-label">기사 요약</span><p id="result-summary" class="result-summary"></p><button id="toggle-summary" class="text-btn" type="button" aria-expanded="false" aria-controls="result-summary" hidden>더 보기</button></div><div id="original-input"></div><p id="result-notice" class="notice"></p></article><div id="analysis-counts" class="analysis-counts" aria-label="분석 개요"></div></div>
+<div class="result-layout"><div class="article-overview"><article class="original article-card"><div class="article-heading"><div class="article-title-copy"><p id="result-meta" class="meta"></p><h1 id="result-title" class="result-title" tabindex="-1"></h1></div><figure id="article-figure" class="article-figure" hidden></figure></div><div class="summary-block"><span class="summary-label">기사 요약</span><p id="result-summary" class="result-summary"></p><button id="toggle-summary" class="text-btn" type="button" aria-expanded="false" aria-controls="result-summary" hidden>더 보기</button></div><div id="original-input"></div></article><div id="analysis-counts" class="analysis-counts" aria-label="분석 개요"></div></div>
 <div class="comparison-content">
 <div class="result-tabs" role="tablist" aria-label="분석 결과 보기"><button id="issues-tab" role="tab" aria-selected="true" aria-controls="issue-panel">관점 비교</button><button id="sources-tab" role="tab" aria-selected="false" aria-controls="all-sources" tabindex="-1">참고 출처</button></div>
-<div id="issue-panel" role="tabpanel" aria-labelledby="issues-tab" tabindex="0"><div id="issues"></div><div id="legacy-result" class="legacy-text" hidden></div></div><div id="all-sources" role="tabpanel" aria-labelledby="sources-tab" tabindex="0" hidden></div>
-</div></div></div></section>
-<section id="history" class="screen" aria-label="저장한 기사"><div class="history"><div class="history-heading"><h1 id="history-title" tabindex="-1">저장한 기사</h1><span id="history-count" class="history-count"></span></div><p class="intro">저장한 분석을 다시 읽어보세요.</p><div id="history-tools" class="history-tools" hidden><label class="field-label" for="history-search">기사 제목 검색</label><div class="history-search-row"><input id="history-search" class="field" type="search" placeholder="찾고 싶은 기사 제목" autocomplete="off"><button id="clear-search" class="text-btn" type="button" hidden>지우기</button></div></div><p id="history-message" class="helper" role="status" aria-live="polite"></p><div id="records"></div><div id="delete-notice" class="delete-notice" role="status" hidden><span>기사를 삭제했어요.</span><button id="undo-delete" class="text-btn" type="button">되돌리기</button></div><p class="storage-note">기록은 현재 브라우저에 저장됩니다.</p></div></section>
+<div id="issue-panel" role="tabpanel" aria-labelledby="issues-tab" tabindex="0"><div id="issues"></div><section class="thought-box" aria-labelledby="my-thought-title"><div class="thought-heading"><h2 id="my-thought-title">내 생각</h2><p id="my-thought-status" role="status" aria-live="polite">이 브라우저에 자동 저장돼요.</p></div><label class="field-label" for="my-thought">쟁점과 의견을 읽고 든 생각을 적어보세요.</label><textarea id="my-thought" class="field" rows="5" maxlength="3000" placeholder="어느 의견에 더 공감하는지, 더 확인하고 싶은 점은 무엇인지 적어두세요."></textarea></section><div id="legacy-result" class="legacy-text" hidden></div></div><div id="all-sources" role="tabpanel" aria-labelledby="sources-tab" tabindex="0" hidden></div>
+</div><p id="result-notice" class="notice"></p></div></div></section>
+<section id="history" class="screen" aria-label="저장한 기사"><div class="history"><div class="history-heading"><h1 id="history-title" tabindex="-1">저장한 기사</h1><span id="history-count" class="history-count"></span></div><p class="intro">저장한 분석을 다시 읽어보세요.</p><div id="history-tools" class="history-tools" hidden><label class="field-label" for="history-search">기사 제목 검색</label><div class="history-search-row"><input id="history-search" class="field" type="search" placeholder="찾고 싶은 기사 제목" autocomplete="off"><button id="clear-search" class="text-btn" type="button" hidden>지우기</button></div></div><p id="history-message" class="helper" role="status" aria-live="polite"></p><div id="job-records" aria-live="polite"></div><div id="records"></div><div id="delete-notice" class="delete-notice" role="status" hidden><span>기사를 삭제했어요.</span><button id="undo-delete" class="text-btn" type="button">되돌리기</button></div><p class="storage-note">분석 작업은 이 컴퓨터의 로컬 데이터베이스에, 직접 저장한 기사는 브라우저에 보관됩니다.</p></div></section>
 </main></div><script>
 'use strict';
 const $ = selector => document.querySelector(selector);
+const THEME_KEY = 'gray-theme-v1';
+function setTheme(theme, persist = true) {
+  const light = theme === 'light';
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  const button = $('#theme-toggle');
+  if (button) button.textContent = light ? '다크 모드' : '라이트 모드';
+  if (persist) { try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch {} }
+}
+setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', false);
 // 임시 FE 검수용. 이 MBN 주소만 API 대신 수동 정리한 결과를 사용한다.
 const REVIEW_ARTICLE_URL = 'https://www.mbn.co.kr/vod/programView/1434541';
 const MBN_REVIEW_ANALYSIS = {
@@ -54,7 +63,7 @@ function matchesReviewArticle(url) {
 }
 function openReviewResult(input) { renderAnalysis(MBN_REVIEW_ANALYSIS,{kind:'review',input}); }
 const RECORDS_KEY = 'gray-records-v1';
-const REQUEST_TIMEOUT_MS = 130000;
+const REQUEST_TIMEOUT_MS = 480000;
 let currentResult = null;
 let pendingRequest = null;
 let inputMode = 'url';
@@ -139,7 +148,7 @@ function normalizeAnalysis(data) {
       if (!isObject(issue) || typeof issue.question !== 'string' || !Array.isArray(issue.perspectives) || issue.perspectives.length > 3 || (issue.note != null && typeof issue.note !== 'string')) {
         throw new Error('쟁점 결과 형식이 올바르지 않습니다. 다시 시도해 주세요.');
       }
-      const perspectives = issue.perspectives.map(view => {
+      const perspectives = issue.perspectives.slice(0,2).map((view, viewIndex) => {
         if (!isObject(view) || !['actor', 'claim', 'evidence'].every(key => typeof view[key] === 'string') || !Array.isArray(view.sourceIds)) {
           throw new Error('관점 결과 형식이 올바르지 않습니다. 다시 시도해 주세요.');
         }
@@ -147,7 +156,8 @@ function normalizeAnalysis(data) {
       });
       return {question: issue.question, perspectives, note: issue.note || null};
     });
-    return withArticleImage({version: 1, title: data.title, summary: data.summary, issues, sources: normalizeSources(data.sources, true)},data);
+    const limitations = Array.isArray(data.limitations) ? data.limitations.filter(item => typeof item === 'string') : [];
+    return withArticleImage({version: 1, title: data.title, summary: data.summary, issues, sources: normalizeSources(data.sources, true), limitations},data);
   }
   // 이전 API 응답과 gray-live-records의 텍스트·인용을 그대로 읽는다.
   if (data.version === undefined && typeof data.text === 'string' && Array.isArray(data.sources)) {
@@ -164,7 +174,7 @@ function show(name, options = {}) {
   const previous = document.querySelector('.screen.active')?.id;
   $('#page-shell').classList.toggle('is-home', name === 'home');
   document.querySelectorAll('.screen').forEach(node => node.classList.toggle('active', node.id === name));
-  if (name === 'history') { records = readRecords(); renderHistory(); }
+  if (name === 'history') { records = readRecords(); renderHistory(); loadJobs(); }
   if (name === 'home') { records = readRecords(); renderRecentRecords(); }
   document.querySelectorAll('header [data-go]').forEach(button => {
     if (button.dataset.go === (name === 'history' ? 'history' : 'home')) button.setAttribute('aria-current','page');
@@ -203,18 +213,21 @@ function renderIssue(issue, index, sources) {
   for (const [viewIndex, view] of issue.perspectives.entries()) {
     const opinion = element('article', 'opinion view-' + (viewIndex + 1));
     const heading = element('div','perspective-heading');
-    const actor = element('h3','label',view.actor || '이름 없는 관점');
+    const actor = element('p','speaker-name',view.actor || '이름 없는 관점');
     actor.id = 'view-heading-' + index + '-' + viewIndex;
     opinion.setAttribute('aria-labelledby',actor.id);
-    heading.append(element('span','view-index','관점 ' + String(viewIndex + 1).padStart(2,'0')),actor);
+    heading.append(element('span','view-index',viewIndex===0?'의견 A':'의견 B'),actor);
     opinion.append(heading);
     const links = [...new Map(view.sourceIds.map(id => sources.get(id)).filter(Boolean).map(source => [source.url,source])).values()];
     const supported = links.length > 0 && view.evidence.trim() && view.claim.trim();
     if (supported) {
+      const sourceTitleLine=element('div','source-titles');
       opinion.append(element('p','view-claim',view.claim));
-      const evidence = element('details','view-details'); evidence.open = matchMedia('(min-width:760px)').matches;
+      for (const source of links) { const title=sourceLink({title:source.title,url:source.url}); title.className='source-title-link'; sourceTitleLine.append(title); }
+      opinion.append(sourceTitleLine);
+      const evidence = element('details','view-details'); evidence.open = false;
       const disclosure = element('summary');
-      disclosure.append(element('span','view-detail-label','근거·출처'),element('span','view-detail-count',links.length + '개 자료'));
+      disclosure.append(element('span','view-detail-label','자료 정리 보기'),element('span','view-detail-count',links.length + '개 출처'));
       const evidenceBody = element('div','view-evidence');
       evidenceBody.append(element('p','evidence-copy',view.evidence));
       const sourceBox = element('div', 'source source-chips'); sourceBox.setAttribute('aria-label','이 주장의 근거 출처');
@@ -227,7 +240,7 @@ function renderIssue(issue, index, sources) {
       evidenceBody.append(sourceBox); evidence.append(disclosure,evidenceBody); opinion.append(evidence);
     } else {
       opinion.classList.add('is-unverified');
-      opinion.append(element('p','view-claim','자료 부족'), element('p','evidence-copy','이 관점을 뒷받침하는 자료를 찾지 못했어요.'));
+      opinion.append(element('p','view-claim','관점 확인 필요'), element('p','evidence-copy','이 쟁점에서 표시할 수 있는 관점을 확인하지 못했어요.'));
     }
     thread.append(opinion);
   }
@@ -275,9 +288,11 @@ function renderAnalysis(raw, options = {}) {
   $('#result-back').dataset.go = resultReturnScreen;
   $('#result-back').textContent = resultReturnScreen === 'history' ? '저장한 기사로' : '기사 입력으로';
   currentResult = {kind, input, analysis};
+  loadThought();
   $('#result-title').textContent = analysis.title || input.text.slice(0, 60) || '기사의 다양한 관점';
   $('#result-meta').textContent = kind === 'review' ? 'MBN · 수동 작성 결과' : '분석한 기사';
   $('#result-notice').textContent = '';
+  if (analysis.limitations?.length) $('#result-notice').textContent = [...new Set(analysis.limitations)].join(' ');
   $('#result-summary').textContent = analysis.summary || '';
   $('#result-summary').classList.add('is-collapsed');
   $('#toggle-summary').setAttribute('aria-expanded','false'); $('#toggle-summary').textContent='더 보기'; $('#toggle-summary').hidden=true;
@@ -375,10 +390,7 @@ function renderHistory() {
   const query = $('#history-search').value.trim().toLocaleLowerCase();
   $('#clear-search').hidden = !query;
   const visible = records.filter(record => recordTitle(record).toLocaleLowerCase().includes(query));
-  if (!records.length) {
-    const empty=element('div','empty-state'); empty.append(element('h2','','아직 저장한 기사가 없어요'),element('p','','분석 결과에서 ‘기사 저장’을 눌러 모아보세요.'));
-    const start=element('button','secondary','기사 분석하러 가기');start.type='button';start.addEventListener('click',()=>show('home'));empty.append(start);list.append(empty);
-  }
+  if (!records.length) $('#history-tools').hidden = true;
   if (records.length && !visible.length) {
     const empty=element('div','empty-state');empty.append(element('h2','','검색 결과가 없어요'),element('p','','다른 제목으로 검색해 보세요.'));
     const clear=element('button','secondary','전체 기사 보기');clear.type='button';clear.addEventListener('click',clearHistorySearch);empty.append(clear);list.append(empty);
@@ -441,6 +453,20 @@ function renderRecentRecords() {
     list.append(open);
   }
 }
+function thoughtStorageKey(result = currentResult) {
+  const identity = result.input.url || result.input.text || result.analysis.title;
+  let hash = 2166136261;
+  for (const char of identity) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  return 'gray-my-thought-v1:' + (hash >>> 0).toString(36);
+}
+function loadThought() {
+  try { $('#my-thought').value = localStorage.getItem(thoughtStorageKey()) || ''; $('#my-thought-status').textContent = '이 브라우저에 자동 저장돼요.'; }
+  catch { $('#my-thought').value = ''; $('#my-thought-status').textContent = '브라우저 저장 공간을 확인해 주세요.'; }
+}
+function saveThought() {
+  try { localStorage.setItem(thoughtStorageKey(), $('#my-thought').value); $('#my-thought-status').textContent = '이 브라우저에 저장했어요.'; }
+  catch { $('#my-thought-status').textContent = '저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.'; }
+}
 function fingerprint(result) { return JSON.stringify({kind: result.kind, input: result.input, analysis: result.analysis}); }
 function saveRecord() {
   if (!currentResult) return;
@@ -467,44 +493,70 @@ function formError(message, field) {
   if (field) field.focus();
 }
 async function submitArticle(event) {
-  event.preventDefault();
-  if (pendingRequest) return;
-  const url = inputMode === 'url' ? $('#article-url').value.trim() : ''; const text = inputMode === 'text' ? $('#article-text').value.trim() : '';
-  if (!url && !text) { formError(inputMode === 'url' ? '기사 링크를 입력해 주세요.' : '기사 본문을 입력해 주세요.', inputMode === 'url' ? $('#article-url') : $('#article-text')); return; }
-  if (!text && !safeUrl(url)) { formError('http 또는 https로 시작하는 기사 링크를 입력해 주세요.', $('#article-url')); return; }
-  if (Array.from(text).length > 50000 || Array.from(url).length > 50000) { formError('기사 내용은 50,000자 이내로 입력해 주세요.'); return; }
-  if (!text && matchesReviewArticle(url)) { $('#form-message').textContent=''; openReviewResult({url,text:''}); return; }
-  if (location.protocol === 'file:') { formError('서버를 실행한 뒤 http://127.0.0.1:8765 에서 이용해 주세요.'); return; }
-  const request = {controller: new AbortController(), timedOut: false}; pendingRequest = request;
-  const timer = setTimeout(() => { request.timedOut = true; request.controller.abort(); }, REQUEST_TIMEOUT_MS);
-  setBusy(true); $('#form-message').className = 'helper'; $('#form-message').textContent = '';
-  let openText = false;
+  event.preventDefault(); if (pendingRequest) return;
+  const url=inputMode==='url'?$('#article-url').value.trim():''; const text=inputMode==='text'?$('#article-text').value.trim():'';
+  if(!url&&!text){formError(inputMode==='url'?'기사 링크를 입력해 주세요.':'기사 본문을 입력해 주세요.',inputMode==='url'?$('#article-url'):$('#article-text'));return;}
+  if(!text&&!safeUrl(url)){formError('http 또는 https로 시작하는 기사 링크를 입력해 주세요.',$('#article-url'));return;}
+  if(Array.from(text).length>50000||Array.from(url).length>50000){formError('기사 내용은 50,000자 이내로 입력해 주세요.');return;}
+  if(!text&&matchesReviewArticle(url)){openReviewResult({url,text:''});return;}
+  const request={controller:new AbortController()}; pendingRequest=request; setBusy(true); $('#form-message').className='helper'; $('#form-message').textContent='';
   try {
-    // 선택한 입력 방식만 합의한 API 계약으로 보낸다.
-    const response = await fetch('/api/analyze', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url, text}), signal: request.controller.signal});
-    let data;
-    try { data = await response.json(); } catch { throw new Error('서버 응답을 읽지 못했습니다. 잠시 후 다시 시도해 주세요.'); }
-    if (!response.ok) {
-      openText = response.status === 422 || data?.code === 'ARTICLE_UNAVAILABLE';
-      const fallback = response.status === 504 ? '분석 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.' : openText ? '기사 본문을 확인하지 못했습니다. 본문을 붙여넣어 주세요.' : '분석하지 못했습니다. 다시 시도해 주세요.';
-      const legacyInputError = data?.error === '기사 내용은 1~50,000자로 입력해 주세요.';
-      throw new Error(legacyInputError ? '분석 서비스 연결이 아직 준비되지 않았어요.' : typeof data?.error === 'string' && data.error.trim() ? data.error : fallback);
-    }
-    renderAnalysis(data, {input: {url, text}});
-  } catch (error) {
-    const message = request.controller.signal.aborted ? request.timedOut ? '분석 시간이 초과되었습니다. 입력 내용은 유지됩니다. 다시 시도해 주세요.' : '분석을 취소했습니다. 입력 내용은 그대로 남아 있어요.' : error instanceof TypeError ? '서버에 연결하지 못했습니다. 서버 실행 상태를 확인해 주세요.' : error.message;
-    formError(message);
-  } finally {
-    clearTimeout(timer); pendingRequest = null; setBusy(false);
-    if (openText) { const message=$('#form-message').textContent; selectInputMode('text'); $('#form-message').textContent=message; }
-  }
+    const response=await fetch('/api/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,text}),signal:request.controller.signal});
+    const data=await response.json(); if(!response.ok) throw new Error(data.error||'분석을 맡기지 못했습니다.');
+    $('#form-message').textContent='분석을 맡겼어요. 내 기록에서 진행 상황을 확인할 수 있어요.'; show('history');
+  } catch(error){formError(error instanceof TypeError?'로컬 서버 연결을 확인해 주세요.':error.message);}
+  finally{pendingRequest=null;setBusy(false);}
 }
-
-
-
+const jobLabels={queued:'대기 중',running:'분석 중',completed:'완료',failed:'확인 필요',interrupted:'중단됨',cancelled:'취소됨'};
+const stageLabels={queued:'대기열',article:'기사 확인 중',plan_started:'쟁점 설계 중',plan:'자료 검색 중',retrieve:'관점 정리 중',draft:'근거 검토 중',review:'결과 정리 중',v2_plan_started:'쟁점 설계 중',v2_plan:'검색 계획 정리 중',v2_retrieve:'출처 후보 정리 중',v2_draft:'의견과 근거 연결 중',v2_review:'출처별 인용 확인 중',v3_plan_started:'쟁점 설계 중',v3_plan:'검색 계획 정리 중',v3_retrieve:'출처 후보 정리 중',v3_draft:'의견과 근거 연결 중',v3_review:'출처별 인용 확인 중',completed:'완료',failed:'실패',interrupted:'중단됨',cancelled:'취소됨'};
+const progressBands={queued:[1,4,15],article:[4,10,18],plan_started:[12,30,75],plan:[30,58,120],retrieve:[58,72,60],draft:[78,91,75],review:[91,97,60],v2_plan_started:[10,22,65],v2_plan:[22,30,45],v2_retrieve:[72,74,20],v2_draft:[84,91,90],v2_review:[91,97,60],v3_plan_started:[10,22,65],v3_plan:[22,30,45],v3_retrieve:[72,74,20],v3_draft:[84,91,90],v3_review:[91,97,60]};
+function estimatedProgress(job){
+  if(job.status==='completed')return 100;
+  if(job.stage==='v4_review')job={...job,stage:'v3_review'};
+  const search=String(job.stage||'').match(/^search:(\d+)\/(\d+)$/);
+  const extract=String(job.stage||'').match(/^extract:(\d+)\/(\d+)$/);
+  let start,cap,seconds;
+  if(search){const step=Math.max(0,Number(search[1])-1)/Math.max(1,Number(search[2]));start=30+step*40;cap=Math.min(72,Math.round(30+(step+1/Math.max(1,Number(search[2])))*40));seconds=100;}
+  else if(extract){const step=Math.max(0,Number(extract[1])-1)/Math.max(1,Number(extract[2]));start=74+step*9;cap=Math.min(84,Math.round(74+(step+1/Math.max(1,Number(extract[2])))*9));seconds=50;}
+  else [start,cap,seconds]=progressBands[job.stage]||[1,4,30];
+  const elapsed=Math.max(0,(Date.now()-Date.parse(job.updated_at||job.created_at))/1000);
+  return Math.min(cap,Math.round(start+(cap-start)*(1-Math.exp(-elapsed/seconds))));
+}
+function jobStageLabel(job){
+  if(job.cancel_requested && job.status==='running')return '취소 요청 중 · 현재 작업이 끝나면 중단돼요';
+  if(job.stage==='v4_review')return stageLabels.v3_review;
+  const search=String(job.stage||'').match(/^search:(\d+)\/(\d+)$/);
+  const extract=String(job.stage||'').match(/^extract:(\d+)\/(\d+)$/);
+  if(search)return '의견별 자료 찾는 중 · 검색 '+search[1]+'/'+search[2];
+  if(extract)return '출처 본문 확인 중 · 쟁점 '+extract[1]+'/'+extract[2];
+  return stageLabels[job.stage]||'분석 진행';
+}
+let jobPoll;
+async function loadJobs(){
+  try{
+    const r=await fetch('/api/jobs?limit=50'); if(!r.ok) throw new Error('기록을 불러오지 못했습니다.'); const data=await r.json(); const root=$('#job-records'); root.replaceChildren();
+    $('#history-count').textContent=(records.length+data.items.length)+'개';
+    const active=data.items.filter(j=>j.status==='queued'||j.status==='running');
+    if(active.length){const wait=element('div','job-wait-note');wait.append(element('strong','','분석 중이에요'),element('p','',active.length===1&&active[0].title?'「'+active[0].title+'」의 쟁점과 서로 다른 의견을 살펴보고 있어요. 완료되면 이 기록에서 결과를 확인할 수 있어요.':'기사 제목과 쟁점을 정리하고 있어요. 완료되면 이 기록에서 결과를 확인할 수 있어요.'));root.append(wait);}
+    if(!records.length&&!data.items.length){const empty=element('div','empty-state');empty.append(element('h2','','아직 저장한 기사가 없어요'),element('p','','분석을 맡기면 이곳에서 진행 상황과 결과를 확인할 수 있어요.'));const start=element('button','secondary','기사 분석하러 가기');start.type='button';start.addEventListener('click',()=>show('home'));empty.append(start);$('#records').append(empty);}
+    else if(!records.length) $('#records .empty-state')?.remove();
+    for(const job of data.items){
+      const row=element('article','record'); const title=element('strong','',job.title|| (job.status==='queued'?'기사 제목 확인 중':jobLabels[job.status]||'분석 기록'));
+      const meta=element('small','',jobStageLabel(job)+' · '+new Date(job.created_at).toLocaleString('ko-KR')); const copy=element('div','record-copy'); copy.append(title,meta); if(job.error_message) copy.append(element('small','',job.error_message)); row.append(copy);
+      if(job.status==='queued'||job.status==='running'){const pct=estimatedProgress(job);const progress=element('div','job-progress');progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','단계 기준 예상 진행률');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','100');progress.setAttribute('aria-valuenow',String(pct));const track=element('span','job-progress-track');const fill=element('span','job-progress-fill');fill.style.width=pct+'%';track.append(fill);progress.append(track,element('strong','job-progress-value','예상 '+pct+'%'));row.append(progress);}
+      if(job.status==='completed'){const open=element('button','text-btn','결과 열기');open.type='button';open.addEventListener('click',async()=>{const d=await fetch('/api/jobs/'+encodeURIComponent(job.id)).then(x=>x.json());if(d.result)renderAnalysis(d.result,{returnScreen:'history'});});row.append(open);}
+      else if(job.status==='interrupted'||job.status==='failed'&&job.retryable){const resume=element('button','text-btn','재개');resume.type='button';resume.addEventListener('click',async()=>{await fetch('/api/jobs/'+job.id+'/resume',{method:'POST'});loadJobs();});row.append(resume);}
+      else if(job.status==='queued'||job.status==='running'){const cancel=element('button','text-btn',job.cancel_requested?'취소 요청 중':'취소');cancel.type='button';cancel.disabled=!!job.cancel_requested;cancel.addEventListener('click',async()=>{cancel.disabled=true;try{const r=await fetch('/api/jobs/'+job.id+'/cancel',{method:'POST'});if(!r.ok)throw new Error('취소 요청을 처리하지 못했어요. 상태를 확인해 주세요.');await loadJobs();}catch(error){cancel.disabled=false;$('#history-message').textContent=error.message;}});row.append(cancel);}
+      root.append(row);
+    }
+    clearTimeout(jobPoll); if(data.items.some(j=>j.status==='queued'||j.status==='running')) jobPoll=setTimeout(loadJobs,5000);
+  }catch(error){$('#history-message').textContent=error.message;}
+}
 $('#article-form').addEventListener('submit', submitArticle);
 $('#cancel-analysis').addEventListener('click', () => pendingRequest?.controller.abort());
 $('#save-record').addEventListener('click', saveRecord);
+$('#my-thought').addEventListener('input', saveThought);
+$('#theme-toggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light'));
 $('#toggle-summary').addEventListener('click',()=>{
   const expanded = $('#toggle-summary').getAttribute('aria-expanded') !== 'true';
   $('#toggle-summary').setAttribute('aria-expanded',String(expanded));$('#toggle-summary').textContent=expanded?'접기':'더 보기';
