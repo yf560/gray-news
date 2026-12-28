@@ -6,7 +6,7 @@
 
 실제 분석에서는 기사 URL 또는 본문을 받아 K-EXAONE 2.5로 쟁점을 정하고 Tavily로 서로 다른 입장의 자료를 검색합니다. 수집한 문서에 주장과 인용을 연결하고 검토를 통과한 결과를 SQLite에 저장합니다. 사용자는 각 관점의 근거를 펼쳐 원문을 직접 확인할 수 있습니다.
 
-[구조도](docs/architecture/gray-harness.svg) · [오프라인 검증 결과](docs/offline-checks.md) · [기사별 수동 평가 기준](docs/analysis-evaluation.md)
+[구조도](docs/architecture/gray-harness.svg) · [저장된 실제 분석 4건 평가](docs/saved-results.md) · [오프라인 검증 결과](docs/offline-checks.md) · [기사별 수동 평가 기준](docs/analysis-evaluation.md)
 
 yf560의 구현 기록
 
