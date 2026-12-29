@@ -1,6 +1,6 @@
 [한국어](README.md) · **English**
 
-# GRAY · Is one article enough to make up my mind?
+# GRAY · Can we see the world through a single article?
 
 A news photo shows foreign-brand ski equipment in North Korea. Does that mean the manufacturer sold it directly to North Korea? The photo can show where the equipment was used. Establishing how it got there takes more evidence.
 
