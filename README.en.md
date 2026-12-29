@@ -1,10 +1,10 @@
 [한국어](README.md) · **English**
 
-# GRAY · Comparing perspectives in the news
+# GRAY · Why do news outlets tell different stories about the same event?
 
-**If the search finds evidence for only one position, should the reader still see two?**
+In coverage of ski equipment entering North Korea, US officials point to import restrictions while manufacturers deny doing business with North Korea. One statement concerns the rules. The other concerns the supply chain.
 
-GRAY searches for each position separately. A reader can expand the supporting material beneath a claim and follow the source links. When only one position has support, only that position appears.
+GRAY starts with one article and searches for other perspectives on each issue. Expand a claim to see who said what, read the quotation and follow the source.
 
 ![Article input, issue selection and expanded source notes](docs/showcase/flow-en.png)
 
