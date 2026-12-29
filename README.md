@@ -1,6 +1,6 @@
 **한국어** · [English](README.en.md)
 
-# GRAY · 기사 한 편으로 세상을 봐도 될까?
+# GRAY (리뉴얼 예정) · 기사 한 편으로 세상을 봐도 될까?
 
 ![기사 입력, 쟁점 선택, 자료 정리에서 근거와 원문 링크 확인](docs/showcase/flow-ko.png)
 

@@ -1,6 +1,6 @@
 [한국어](README.md) · **English**
 
-# GRAY · Can we see the world through a single article?
+# GRAY (Redesign planned) · Can we see the world through a single article?
 
 ![Article input, issue selection and expanded source notes](docs/showcase/flow-en.png)
 
