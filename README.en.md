@@ -2,11 +2,11 @@
 
 # GRAY · Can we see the world through a single article?
 
+![Article input, issue selection and expanded source notes](docs/showcase/flow-en.png)
+
 A news photo shows foreign-brand ski equipment in North Korea. Does that mean the manufacturer sold it directly to North Korea? The photo can show where the equipment was used. Establishing how it got there takes more evidence.
 
 GRAY starts with one article and searches for other perspectives on each issue. Expand a claim to see who said what, read the quotation and follow the source.
-
-![Article input, issue selection and expanded source notes](docs/showcase/flow-en.png)
 
 *The screenshots use a manually written MBN example. The evaluation below covers separate model runs.*
 
