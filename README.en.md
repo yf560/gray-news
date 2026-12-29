@@ -1,8 +1,8 @@
 [한국어](README.md) · **English**
 
-# GRAY · Why do news outlets tell different stories about the same event?
+# GRAY · Is one article enough to make up my mind?
 
-In coverage of ski equipment entering North Korea, US officials point to import restrictions while manufacturers deny doing business with North Korea. One statement concerns the rules. The other concerns the supply chain.
+A news photo shows foreign-brand ski equipment in North Korea. Does that mean the manufacturer sold it directly to North Korea? The photo can show where the equipment was used. Establishing how it got there takes more evidence.
 
 GRAY starts with one article and searches for other perspectives on each issue. Expand a claim to see who said what, read the quotation and follow the source.
 
